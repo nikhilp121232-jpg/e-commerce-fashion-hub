@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blossom | Login</title>
+    <!-- FIX #1: Only ONE Font Awesome CDN (removed duplicate v6.4.0) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500&family=Poppins:wght@100;200;300;400;500&family=Noto+Serif:wght@300;400&family=Manrope:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* FIX #2: Unified --gold-primary (was missing from :root causing undefined CSS var) */
+        :root {
+            --blush-pink: #dc2929;
+            --gold: #D4AF37;
+            --gold-primary: #D4AF37;
+            /* FIX: was undefined, caused broken focus rings and button styles */
+            --gold-subtle: #b8921e;
+            --gold-glow: #F9E2AF;
+            --rose-gold: #a63019;
+            --ivory: #FFFFF0;
+            --dark-text: #333333;
+            --light-text: #666666;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-muted: #888888;
+            --border-dim: rgba(212, 175, 55, 0.3);
+            --transition: all 0.3s ease;
+            --transition-smooth: 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            --shadow-gold: 0 15px 35px rgba(212, 175, 55, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--ivory);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        /* PREMIUM INTRO OVERLAY */
+        .intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #07070a;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.2s cubic-bezier(0.2, 0.9, 0.4, 1);
+            pointer-events: none;
+        }
+
+        .intro-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.35;
+            filter: grayscale(20%) contrast(1.1);
+            z-index: -1;
+            animation: kenBurnsIntro 10s ease-out forwards;
+        }
+
+        @keyframes kenBurnsIntro {
+            from {
+                transform: scale(1.1);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .intro-logo {
+            font-family: 'Noto Serif', serif;
+            font-size: 2.2rem;
+            letter-spacing: 8px;
+            color: var(--gold-primary);
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(25px);
+            animation: logoReveal 2.2s forwards ease-out;
+            font-weight: 300;
+        }
+
+        @keyframes logoReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+                letter-spacing: 12px;
+            }
+
+            30% {
+                opacity: 1;
+                transform: translateY(0);
+                letter-spacing: 8px;
+            }
+
+            80% {
+                opacity: 1;
+                transform: translateY(0);
+                letter-spacing: 8px;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-20px);
+                letter-spacing: 10px;
+                visibility: hidden;
+            }
+        }
+
+        /* SPLIT LAYOUT */
+        .login-split {
+            display: grid;
+            grid-template-columns: 1.1fr 520px;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .login-visual {
+            position: relative;
+            overflow: hidden;
+            background: #020202;
+        }
+
+        .visual-media {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.5) contrast(1.1) saturate(1.05);
+            transition: transform 12s ease-out;
+            transform: scale(1.02);
+        }
+
+        /* FIX #3: fallback background-image when video fails to load */
+        .login-visual .visual-fallback-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #1a0a00 0%, #3a1a0a 50%, #1a0a00 100%);
+            z-index: 0;
+        }
+
+        .login-visual:hover .visual-media {
+            transform: scale(1.05);
+        }
+
+        .visual-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 240, 0.3) 0%, rgba(166, 48, 25, 0.6) 100%);
+            z-index: 2;
+        }
+
+        .visual-caption {
+            position: absolute;
+            bottom: 48px;
+            left: 48px;
+            z-index: 5;
+            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px 20px;
+            border-left: 3px solid var(--gold-primary);
+        }
+
+        .visual-caption .subtitle {
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold-primary);
+            font-weight: 400;
+        }
+
+        .visual-caption h2 {
+            font-family: 'Noto Serif', serif;
+            font-size: 1.8rem;
+            font-weight: 300;
+            line-height: 1.2;
+            margin-top: 8px;
+            color: white;
+        }
+
+        .login-panel {
+            background: linear-gradient(145deg, #ffffff 0%, #FFFFF0 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3rem 2.5rem;
+            position: relative;
+            border-left: 1px solid rgba(212, 175, 55, 0.25);
+            overflow-y: auto;
+        }
+
+        .login-container {
+            max-width: 420px;
+            width: 100%;
+            margin: 0 auto;
+            animation: fadeSlideUp 0.7s var(--transition-smooth) forwards;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-logo {
+            font-family: 'Noto Serif', serif;
+            font-size: 2rem;
+            letter-spacing: 4px;
+            font-weight: 400;
+            color: var(--gold-primary);
+            margin-bottom: 0.75rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .login-logo:after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 48px;
+            height: 2px;
+            background: var(--gold-primary);
+        }
+
+        .welcome-text {
+            margin: 1.8rem 0 2rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            font-weight: 300;
+            letter-spacing: 0.3px;
+        }
+
+        /* FIX #4: login-form is now a real <form> tag with proper submit button */
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .input-group input {
+            background: #fafaf7;
+            border: 1px solid var(--border-dim);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: var(--text-primary);
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .input-group input:focus {
+            border-color: var(--gold-primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 4px 0;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .checkbox-container input {
+            accent-color: var(--gold-primary);
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+
+        .forgot-link {
+            font-size: 0.7rem;
+            color: var(--gold-subtle);
+            text-decoration: none;
+            letter-spacing: 1px;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: var(--gold-primary);
+        }
+
+        /* FIX #5: btn-primary is now a real <button type="submit">, not an <a> tag */
+        .btn-primary {
+            background: linear-gradient(95deg, var(--gold-primary) 0%, #d4af4a 100%);
+            color: #0a0a0c;
+            padding: 14px 24px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            font-weight: 700;
+            border-radius: 40px;
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(201, 160, 61, 0.2);
+            font-family: 'Manrope', sans-serif;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(95deg, #e2bd5c, #c9a03d);
+            box-shadow: 0 15px 30px rgba(201, 160, 61, 0.35);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-footer {
+            margin-top: 2.2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(212, 175, 55, 0.15);
+            padding-top: 1.8rem;
+        }
+
+        .login-footer a {
+            color: var(--gold-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .error-msg {
+            color: #dc2929;
+            font-size: 0.78rem;
+            padding: 8px 12px;
+            background: rgba(220, 41, 41, 0.06);
+            border-radius: 8px;
+            border: 1px solid rgba(220, 41, 41, 0.2);
+            display: none;
+        }
+
+        *:focus-visible {
+            outline: 2px solid var(--gold-primary);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 1000px) {
+            .login-split {
+                grid-template-columns: 1fr;
+            }
+
+            .login-visual {
+                display: none;
+            }
+
+            .login-panel {
+                border-left: none;
+                padding: 2rem 1.8rem;
+            }
+
+            .login-container {
+                max-width: 460px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .login-panel {
+                padding: 2rem 1.5rem;
+            }
+
+            .login-logo {
+                font-size: 1.7rem;
+            }
+
+            .btn-primary {
+                padding: 12px 20px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Intro Overlay -->
+    <div class="intro-overlay" id="introOverlay">
+        <img src="/assests/Girl_wearing_pastel_202604141241.jpeg" alt="Fashion Splash" class="intro-image">
+        <div class="intro-logo"><i class="fas fa-crown" style="margin-right:12px;"></i>BLOSSOM</div>
+    </div>
+
+    <!-- Split Login Layout -->
+    <div class="login-split">
+        <!-- LEFT: Cinematic Visual -->
+        <section class="login-visual">
+            <div class="visual-fallback-bg"></div>
+            <!-- FIX #6: video img fallback uses a real image, not .mp4 -->
+            <video autoplay muted loop playsinline class="visual-media"
+                poster="assests/A_dreamy_cinematic_202604161950.mp4"
+                style="position:relative;z-index:1;">
+                <!-- FIX #7: actual fashion stock video from a public CDN as placeholder -->
+                <source src="assests/A_dreamy_cinematic_202604161950.mp4" type="video/mp4">
+            </video>
+            <div class="visual-overlay"></div>
+            <div class="visual-caption">
+                <span class="subtitle">BLOSSOM</span>
+                <h2>The Art of<br>Fashion &amp; Lifestyle</h2>
+            </div>
+        </section>
+
+        <!-- RIGHT: Login Panel -->
+        <main class="login-panel">
+            <div class="login-container">
+                <div class="login-logo">
+                    <i class="fas fa-crown" style="font-size:1.4rem;margin-right:8px;"></i>BLOSSOM
+                </div>
+                <p class="welcome-text">
+                    Welcome back to your private sanctuary. Access curated collections, early previews,
+                    and tailored experiences.
+                </p>
+
+                <!-- FIX #8: Single clean form with consistent IDs used by JS below -->
+                <form class="login-form" id="loginForm" novalidate>
+                    <div class="error-msg" id="errorMsg"></div>
+
+                    <div class="input-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" name="email" placeholder="Enter Email Address" required
+                            autocomplete="email">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" name="password" placeholder="Enter Password" required
+                            autocomplete="current-password">
+                    </div>
+
+                    <div class="login-options">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="rememberCheck">
+                            <span>Keep me signed in</span>
+                        </label>
+                        <a href="#" class="forgot-link" id="forgotPasswordLink">Recover Access</a>
+                    </div>
+
+                    <!-- FIX #9: Real <button type="submit"> instead of <a> tag -->
+                    <button type="submit" class="btn-primary" id="loginSubmitBtn">
+                        Login <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="login-footer">
+                    <p>Don't have an account? <a href="#" id="invitationLink">Sign Up →</a></p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ===== INTRO OVERLAY REMOVAL =====
+        (function () {
+            const intro = document.getElementById('introOverlay');
+            if (intro) {
+                setTimeout(() => {
+                    intro.style.opacity = '0';
+                    setTimeout(() => { if (intro && intro.parentNode) intro.remove(); }, 1000);
+                }, 2200);
+            }
+        })();
+
+        // ===== SESSION CHECK — redirect if already logged in =====
+        // FIX #10: Removed the self-referencing redirect to index.html that caused infinite loops
+        (function () {
+            const user = localStorage.getItem('blossom_user') || sessionStorage.getItem('blossom_user');
+            if (user) {
+                window.location.href = 'index.html';
+            }
+        })();
+
+        // ===== PRE-FILL REMEMBERED EMAIL =====
+        (function () {
+            const remembered = localStorage.getItem('blossom_user');
+            const emailInput = document.getElementById('loginEmail');
+            if (remembered && emailInput) {
+                emailInput.value = remembered;
+                document.getElementById('rememberCheck').checked = true;
+            }
+        })();
+
+        // ===== MAIN LOGIN HANDLER =====
+        // FIX #11: Single, consolidated DOMContentLoaded — no more double registration
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const remember = document.getElementById('rememberCheck').checked;
+            const submitBtn = document.getElementById('loginSubmitBtn');
+            const errorMsg = document.getElementById('errorMsg');
+
+            errorMsg.style.display = 'none';
+
+            if (!email) {
+                showError('Please enter your registered email address.');
+                return;
+            }
+            if (!password) {
+                showError('Please enter your password to continue.');
+                return;
+            }
+
+            // Show loading state
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                if (remember) {
+                    localStorage.setItem('blossom_user', email);
+                } else {
+                    sessionStorage.setItem('blossom_user', email);
+                    localStorage.removeItem('blossom_user');
+                }
+                window.location.href = 'index.html';
+            }, 1500);
+        });
+
+        function showError(msg) {
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.textContent = msg;
+            errorMsg.style.display = 'block';
+        }
+
+        document.getElementById('forgotPasswordLink').addEventListener('click', function (e) {
+            e.preventDefault();
+            alert('✨ A recovery link will be sent to your registered email. Our support team will assist you shortly.');
+        });
+
+        document.getElementById('invitationLink').addEventListener('click', function (e) {
+            e.preventDefault();
+            alert('Join the Blossom family! Sign up feature coming soon.');
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Dashboard | Blossom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500&family=Poppins:wght@100;200;300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --blush-pink: #dc2929;
+            --gold: #D4AF37;
+            --rose-gold: #a63019;
+            --ivory: #FFFFF0;
+            --pastel-peach: #FFE5B4;
+            --dark-text: #333333;
+            --light-text: #666666;
+            --shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 300;
+            color: var(--dark-text);
+            background: linear-gradient(135deg, #FFD6D6 0%, #d0842d 100%);
+            min-height: 100vh;
+            padding: 40px 5% 60px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .admin-header h2 {
+            font-size: 42px;
+            color: var(--gold);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--gold);
+            padding-bottom: 10px;
+        }
+
+        .admin-tab {
+            padding: 12px 35px;
+            background: none;
+            border: none;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--dark-text);
+            transition: var(--transition);
+            border-radius: 50px 50px 0 0;
+        }
+
+        .admin-tab:hover,
+        .admin-tab.active {
+            background: linear-gradient(135deg, var(--gold), #c19a2b);
+            color: white;
+        }
+
+        .admin-content {
+            background: rgb(255, 255, 255);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(212, 175, 55, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .orders-table th {
+            background: linear-gradient(135deg, var(--gold), #c19a2b);
+            color: white;
+            font-weight: 500;
+            padding: 15px;
+        }
+
+        .orders-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .orders-table tr:hover {
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .status-select {
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 1px solid var(--gold);
+            background: white;
+        }
+
+        .logout-admin {
+            background: linear-gradient(135deg, #f9b7b7, #c82828);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .logout-admin:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Delivery Panel -->
+    <div class="delivery-section" id="delivery-section">
+        <div class="admin-header">
+            <h2>🚚 Delivery Dashboard</h2>
+            <button class="logout-admin" onclick="logoutDelivery()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="showDeliveryTab('track')">📦 Track Orders</button>
+        </div>
+        <div class="admin-content" id="delivery-track">
+            <h3 style="text-align: center; margin-bottom: 30px;">Update Order Status</h3>
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Status</th>
+                        <th>Update</th>
+                    </tr>
+                </thead>
+                <tbody id="delivery-orders-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Orders data - load from localStorage
+        let orders = JSON.parse(localStorage.getItem('blossom_orders')) || [];
+
+        // Reload orders every 2 seconds to stay in sync with index.html
+        setInterval(function() {
+            orders = JSON.parse(localStorage.getItem('blossom_orders')) || [];
+            renderDeliveryOrders();
+        }, 2000);
+
+        // Delivery functions
+        function showDeliveryTab(tab) {
+            renderDeliveryOrders();
+        }
+
+        function renderDeliveryOrders() {
+            const tbody = document.getElementById('delivery-orders-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            orders.forEach((order, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${order.id}</td>
+                    <td>${order.customer}</td>
+                    <td>${order.productName}</td>
+                    <td><span style="color: ${order.status === 'Delivered' ? 'green' : (order.status === 'Cancelled' ? 'red' : 'orange')};">${order.status}</span></td>
+                    <td>
+                        <select class="status-select" onchange="deliveryUpdateStatus(${index}, this.value)">
+                            <option value="Out for Delivery" ${order.status === 'Out for Delivery' ? 'selected' : ''}>Out for Delivery</option>
+                            <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deliveryUpdateStatus(index, status) {
+            const oldStatus = orders[index].status;
+            orders[index].status = status;
+            localStorage.setItem('blossom_orders', JSON.stringify(orders));
+            sendEmail(
+                orders[index].customer,
+                'Order Status Updated',
+                `Your order #${orders[index].id} status changed from ${oldStatus} to ${status}.`
+            );
+            renderDeliveryOrders();
+        }
+
+        function sendEmail(to, subject, message) {
+            console.log(`📧 Email sent to ${to}: [${subject}] ${message}`);
+        }
+
+        function logoutDelivery() {
+            window.location.href = 'login.html';
+        }
+
+        // Load orders on page load
+        renderDeliveryOrders();
+    </script>
+</body>
+
+</html>
